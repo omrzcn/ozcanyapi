@@ -54,6 +54,9 @@ section{padding:5rem 2rem}
 .form-submit:hover{background:var(--gold-light)}
 .form-note{font-size:0.72rem;color:#555;margin-top:0.75rem;text-align:center}
 .success-msg{display:none;background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.3);border-radius:8px;padding:1.25rem;text-align:center;color:#4caf50;font-weight:500;margin-top:1rem}
+.error-msg{display:none;background:rgba(229,57,53,0.1);border:1px solid rgba(229,57,53,0.35);border-radius:8px;padding:1.25rem;text-align:center;color:#ef5350;font-weight:500;margin-top:1rem}
+.error-msg a{display:inline-block;margin-top:0.75rem;background:#25d366;color:#fff;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem}
+.form-submit:disabled{opacity:0.7;cursor:not-allowed}
 .whatsapp-float{position:fixed;bottom:2rem;right:2rem;z-index:200;width:56px;height:56px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.35);text-decoration:none;transition:transform .2s}
 .whatsapp-float:hover{transform:scale(1.1)}
 .whatsapp-float svg{width:28px;height:28px;fill:#fff}
@@ -137,6 +140,7 @@ footer nav a:hover{color:var(--gold)}
           <p class="form-note">Bilgileriniz yalnızca sizinle iletişim için kullanılır.</p>
         </form>
         <div class="success-msg" id="successMsg">✅ Mesajınız alındı! En kısa sürede sizi arayacağız.</div>
+        <div class="error-msg" id="errorMsg">Mesajınız gönderilemedi. Lütfen WhatsApp'tan iletin, bilgileriniz hazır.<br><a id="errorWa" href="#" target="_blank" rel="noopener">WhatsApp'tan Gönder</a></div>
       </div>
     </div>
   </div>
@@ -144,7 +148,7 @@ footer nav a:hover{color:var(--gold)}
 <footer>
   <div><div class="sub">KARASU</div><div class="main">ÖZCAN YAPI</div></div>
   <nav><a href="index.html#projeler">Projeler</a><a href="hakkimizda.html">Hakkımızda</a><a href="iletisim.html">İletişim</a><a href="yakamoz4/index.html">Yakamoz 4</a></nav>
-  <div style="margin-bottom:1rem"><a href="https://www.instagram.com/ozcnyapi" target="_blank" rel="noopener" style="color:var(--text-muted);font-size:0.825rem;text-decoration:none" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'">Instagram → @ozcnyapi</a></div>
+  <div style="margin-bottom:1rem"><a href="https://www.instagram.com/ozcanyapikarasu" target="_blank" rel="noopener" style="color:var(--text-muted);font-size:0.825rem;text-decoration:none" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'">Instagram → @ozcanyapikarasu</a></div>
   <div class="footer-bottom">© 2026 Özcan Yapı · Karasu / Sakarya</div>
 </footer>
 <a class="whatsapp-float" href="https://wa.me/905321589164" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -155,17 +159,38 @@ document.querySelector('.hamburger').addEventListener('click', function() {
   document.querySelector('nav').classList.toggle('open');
   this.classList.toggle('active');
 });
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz6vvqIC_jd07IlQ1W9StrlNdSHNsf4_5xkapWLY7kP7eyWUnPt_aTjcqat_aLFaMfQ/exec';
 document.getElementById('contactForm').addEventListener('submit', function(e) {
   e.preventDefault();
-  const ad = document.getElementById('ad').value;
-  const soyad = document.getElementById('soyad').value;
-  const tel = document.getElementById('tel').value;
-  const konu = document.getElementById('konu').value;
-  const mesaj = document.getElementById('mesaj').value;
-  const text = `Özcan Yapı - İletişim Formu\n\nAd Soyad: ${ad} ${soyad}\nTelefon: ${tel}\nKonu: ${konu}\nMesaj: ${mesaj}`;
-  window.open('https://wa.me/905321589164?text=' + encodeURIComponent(text), '_blank');
-  document.getElementById('successMsg').style.display = 'block';
-  this.reset();
+  var form = this;
+  var btn = form.querySelector('.form-submit');
+  var ad = document.getElementById('ad').value;
+  var soyad = document.getElementById('soyad').value;
+  var tel = document.getElementById('tel').value;
+  var konuSel = document.getElementById('konu');
+  var konuText = konuSel.value ? konuSel.options[konuSel.selectedIndex].text : 'Genel';
+  var mesaj = document.getElementById('mesaj').value;
+  var daire = 'Ana site: ' + konuText;
+  document.getElementById('errorMsg').style.display = 'none';
+  var btnText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Gönderiliyor...';
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: new URLSearchParams({ad: ad, soyad: soyad, telefon: tel, daire: daire, amac: '', mesaj: mesaj})
+  }).then(function() {
+    document.getElementById('successMsg').style.display = 'block';
+    form.reset();
+    btn.disabled = false;
+    btn.textContent = btnText;
+  }).catch(function() {
+    var text = 'Özcan Yapı - İletişim Formu\n\nAd Soyad: ' + ad + ' ' + soyad + '\nTelefon: ' + tel + '\nKonu: ' + konuText + '\nMesaj: ' + mesaj;
+    document.getElementById('errorWa').href = 'https://wa.me/905321589164?text=' + encodeURIComponent(text);
+    document.getElementById('errorMsg').style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = btnText;
+  });
 });
 </script>
 </body>

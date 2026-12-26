@@ -58,7 +58,8 @@ section{padding:5rem 2rem}
 .feature-card p{font-size:0.875rem;color:var(--text-muted);line-height:1.6}
 .apt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem}
 .apt-card{border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.apt-img{height:180px;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.apt-img{height:180px;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden}
+.apt-img img{width:100%;height:100%;object-fit:cover;display:block}
 .apt-img.bahce{background:linear-gradient(135deg,#c8e6c9,#a5d6a7)}
 .apt-img.standart{background:linear-gradient(135deg,#b2dfdb,#80cbc4)}
 .apt-img.teras{background:linear-gradient(135deg,#dcedc8,#c5e1a5)}
@@ -206,10 +207,11 @@ footer p{font-size:0.8rem}
     <p class="section-sub">3 farklı daire tipiyle ihtiyacınıza en uygun seçeneği bulun.</p>
     <div class="apt-grid">
       <div class="apt-card">
-        <div class="apt-img bahce">🌱</div>
+        <div class="apt-img bahce"><img src="kart-bahceli.webp" alt="Yakamoz 4 bahçeli daireler – zemin kat özel bahçeler" loading="lazy"></div>
         <div class="apt-body">
           <h3>Bahçeli Daire</h3>
           <p>Zemin katta yer alan 4 dairemizin her biri kendine özel 20 m² özel bahçeye sahip.</p>
+          <span class="apt-tag">2+1</span>
           <span class="apt-tag">70 m² Brüt</span>
           <span class="apt-tag">+20 m² Bahçe</span>
           <span class="apt-tag">4 Adet</span>
@@ -218,20 +220,22 @@ footer p{font-size:0.8rem}
         </div>
       </div>
       <div class="apt-card">
-        <div class="apt-img standart">🏠</div>
+        <div class="apt-img standart"><img src="kart-orta.webp" alt="Yakamoz 4 orta kat teras kullanımlı daire" loading="lazy"></div>
         <div class="apt-body">
           <h3>Teras Kullanımlı Daire</h3>
           <p>Orta katta özel teras kullanımlı daireler. Kanal manzarası eşliğinde konforlu yaşam.</p>
+          <span class="apt-tag">2+1</span>
           <span class="apt-tag">70 m² Brüt</span>
           <span class="apt-tag">Orta Kat</span>
           <a class="apt-link" href="daireler.html">Detayları gör →</a>
         </div>
       </div>
       <div class="apt-card">
-        <div class="apt-img teras">☀️</div>
+        <div class="apt-img teras"><img src="kart-sonkat.webp" alt="Yakamoz 4 son kat geniş teraslı daire" loading="lazy"></div>
         <div class="apt-body">
           <h3>Teras Kullanımlı Daire</h3>
           <p>Son katta geniş özel teras. Kanal ve çevre manzarasının en güzel hali.</p>
+          <span class="apt-tag">2+1</span>
           <span class="apt-tag">70 m² Brüt</span>
           <span class="apt-tag">Geniş Teras</span>
           <span class="apt-tag">Son Kat</span>
@@ -272,17 +276,17 @@ footer p{font-size:0.8rem}
     <h2 class="section-title">İnşaat İlerlemesi</h2>
     <p class="section-sub">Projenin her aşamasını şeffaf şekilde takip edin.</p>
     <div class="progress-steps">
-      <div class="p-step active">
+      <div class="p-step">
         <div class="p-step-num">01</div>
         <h3>Proje & Ruhsat</h3>
         <p>Mimari proje tamamlandı, ruhsat alındı.</p>
         <span class="status-badge status-aktif">✓ Tamamlandı</span>
       </div>
-      <div class="p-step">
+      <div class="p-step active">
         <div class="p-step-num">02</div>
         <h3>Temel</h3>
-        <p>Temel kazısı ve beton dökümü.</p>
-        <span class="status-badge status-bekle">Yakında</span>
+        <p>Temel kazısı Kasım 2026'da tamamlandı, temel imalatı sürüyor.</p>
+        <span class="status-badge status-aktif">Devam ediyor</span>
       </div>
       <div class="p-step">
         <div class="p-step-num">03</div>
@@ -300,7 +304,7 @@ footer p{font-size:0.8rem}
         <div class="p-step-num">05</div>
         <h3>Teslim</h3>
         <p>İskan belgesi ve anahtar teslim.</p>
-        <span class="status-badge status-bekle">Bekliyor</span>
+        <span class="status-badge status-bekle">Ocak 2028 (hedef)</span>
       </div>
     </div>
     <div style="margin-top:2rem;text-align:center">

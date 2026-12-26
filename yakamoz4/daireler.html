@@ -34,7 +34,10 @@ section{padding:4rem 2rem}
 .apt-detail:last-child{border-bottom:none}
 .apt-detail.reverse{direction:rtl}
 .apt-detail.reverse>*{direction:ltr}
-.apt-visual{border-radius:16px;height:280px;display:flex;align-items:center;justify-content:center;font-size:4rem;flex-direction:column;gap:1rem}
+.apt-visual{border-radius:16px;height:280px;display:flex;align-items:center;justify-content:center;font-size:4rem;flex-direction:column;gap:1rem;overflow:hidden}
+.apt-visual img{width:100%;height:100%;object-fit:cover;display:block}
+.plan-link{display:inline-block;margin-left:1rem;color:var(--green-accent);font-weight:600;font-size:0.9rem;text-decoration:none}
+.plan-link:hover{text-decoration:underline}
 .apt-visual.bahce{background:linear-gradient(135deg,#c8e6c9,#a5d6a7)}
 .apt-visual.standart{background:linear-gradient(135deg,#b2dfdb,#80cbc4)}
 .apt-visual.teras{background:linear-gradient(135deg,#dcedc8,#c5e1a5)}
@@ -63,6 +66,7 @@ section{padding:4rem 2rem}
 .price-main span:nth-child(9){animation-delay:2s}
 .price-main span:nth-child(10){animation-delay:2.25s}
 @keyframes digit-shine{0%,12%,100%{color:var(--green)}6%{color:#bbb;text-shadow:0 0 10px rgba(255,255,255,0.9)}}
+.pesinat-label{display:block;font-size:0.95rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--green);margin-bottom:0.15rem}
 .price-label{font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem}
 .price-taksit{display:flex;align-items:center;gap:0.75rem;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.9rem 1.25rem;width:fit-content}
 .price-taksit .t-num{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--green);font-weight:600}
@@ -121,8 +125,9 @@ footer p{font-size:0.78rem}
   <div class="price-banner-inner">
     <div>
       <span class="price-badge">Topraktan Satışa Özel</span>
+      <div class="pesinat-label">Peşinat</div>
       <div class="price-main"><span>1</span><span>.</span><span>5</span><span>0</span><span>0</span><span>.</span><span>0</span><span>0</span><span>0</span> <span>₺</span></div>
-      <div class="price-label">Peşinat + Kalan tutar 24 ay taksit</div>
+      <div class="price-label">Kalan tutar 24 ay taksit</div>
       <div class="price-taksit">
         <div>
           <div class="t-num">24 Ay</div>
@@ -148,11 +153,12 @@ footer p{font-size:0.78rem}
     </div>
 
     <div class="apt-detail">
-      <div class="apt-visual bahce">🌱<span style="font-size:0.9rem;color:#2e7d32;font-family:Inter,sans-serif;font-weight:600">Bahçeli Daire</span></div>
+      <div class="apt-visual bahce"><img src="kart-bahceli.webp" alt="Yakamoz 4 bahçeli daireler – zemin kat özel bahçeler" loading="lazy"></div>
       <div class="apt-info">
         <h2>Bahçeli Daire</h2>
         <p>Zemin katta yer alan 4 dairemizin her biri tamamen kendine özel 20 m² özel kullanım bahçesine sahip. Çocuklu aileler ve bahçe keyfi isteyenler için ideal.</p>
         <div class="apt-specs">
+          <span class="spec-tag">2+1</span>
           <span class="spec-tag">70 m² Brüt</span>
           <span class="spec-tag">+20 m² Özel Bahçe</span>
           <span class="spec-tag">Zemin Kat</span>
@@ -166,15 +172,17 @@ footer p{font-size:0.78rem}
           <li>Açık ve engelsiz manzaraya yakın konum</li>
         </ul>
         <a class="btn-green" href="iletisim.html">Bu Daire İçin Ön Talep</a>
+        <a class="plan-link" href="#vaziyet-plani">Kat planını gör →</a>
       </div>
     </div>
 
     <div class="apt-detail reverse">
-      <div class="apt-visual standart">🏠<span style="font-size:0.9rem;color:#00695c;font-family:Inter,sans-serif;font-weight:600">Teras Kullanımlı – Orta Kat</span></div>
+      <div class="apt-visual standart"><img src="kart-orta.webp" alt="Yakamoz 4 orta kat teras kullanımlı daire" loading="lazy"></div>
       <div class="apt-info">
         <h2>Teras Kullanımlı Daire <small style="font-size:1rem;color:var(--text-muted)">· Orta Kat</small></h2>
         <p>Orta katta yer alan daireler özel teras kullanım alanına sahip. Önü kapanmaz açık manzarasıyla ferah ve işlevsel bir yaşam sunar.</p>
         <div class="apt-specs">
+          <span class="spec-tag">2+1</span>
           <span class="spec-tag">70 m² Brüt</span>
           <span class="spec-tag">Orta Kat</span>
           <span class="spec-tag">Özel Teras</span>
@@ -188,15 +196,17 @@ footer p{font-size:0.78rem}
           <li>Havuz ve site sosyal alanlarına kolay erişim</li>
         </ul>
         <a class="btn-green" href="iletisim.html">Bu Daire İçin Ön Talep</a>
+        <a class="plan-link" href="#vaziyet-plani">Kat planını gör →</a>
       </div>
     </div>
 
     <div class="apt-detail">
-      <div class="apt-visual teras">☀️<span style="font-size:0.9rem;color:#558b2f;font-family:Inter,sans-serif;font-weight:600">Teras Kullanımlı – Son Kat</span></div>
+      <div class="apt-visual teras"><img src="kart-sonkat.webp" alt="Yakamoz 4 son kat geniş teraslı daire" loading="lazy"></div>
       <div class="apt-info">
         <h2>Teras Kullanımlı Daire <small style="font-size:1rem;color:var(--text-muted)">· Son Kat</small></h2>
         <p>Son katta geniş ve özel teras alanı. Deniz ve Karasu manzarasının en geniş açısı, önü sonsuza kadar kapanmaz. Sabah kahvenizi ve akşam serinliğini dışarıda yaşayın.</p>
         <div class="apt-specs">
+          <span class="spec-tag">2+1</span>
           <span class="spec-tag">70 m² Brüt</span>
           <span class="spec-tag">Son Kat</span>
           <span class="spec-tag">Geniş Özel Teras</span>
@@ -210,12 +220,13 @@ footer p{font-size:0.78rem}
           <li>Yaz akşamları için ideal dış mekan</li>
         </ul>
         <a class="btn-green" href="iletisim.html">Bu Daire İçin Ön Talep</a>
+        <a class="plan-link" href="#vaziyet-plani">Kat planını gör →</a>
       </div>
     </div>
   </div>
 </section>
 
-<section style="background:var(--cream)">
+<section id="vaziyet-plani" style="background:var(--cream)">
   <div class="container">
     <p class="section-tag">Vaziyet Planı</p>
     <h2 class="section-title">Tip Kat Planı & Site Yerleşimi</h2>

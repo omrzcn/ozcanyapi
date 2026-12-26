@@ -55,6 +55,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,
 .form-submit:hover{background:var(--green-mid)}
 .form-note{font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem;text-align:center}
 .success-msg{display:none;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:1.25rem;text-align:center;color:#2e7d32;font-weight:500;margin-top:1rem}
+.error-msg{display:none;background:#fdecea;border:1px solid #f5c6cb;border-radius:8px;padding:1.25rem;text-align:center;color:#b71c1c;font-weight:500;margin-top:1rem}
+.error-msg a{display:inline-block;margin-top:0.75rem;background:#25d366;color:#fff;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem}
+.form-submit:disabled{opacity:0.7;cursor:not-allowed}
 .whatsapp-float{position:fixed;bottom:2rem;right:2rem;z-index:200;width:56px;height:56px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,0.4);text-decoration:none;transition:transform .2s}
 .whatsapp-float:hover{transform:scale(1.1)}
 .whatsapp-float svg{width:28px;height:28px;fill:#fff}
@@ -186,6 +189,10 @@ footer p{font-size:0.78rem}
         <div class="success-msg" id="successMsg">
           ✅ Talebiniz alınmıştır, teşekkür ederiz. En kısa sürede iletişime geçilecektir.
         </div>
+        <div class="error-msg" id="errorMsg">
+          Talebiniz gönderilemedi. Lütfen WhatsApp'tan iletin, bilgileriniz hazır.
+          <br><a id="errorWa" href="#" target="_blank" rel="noopener">WhatsApp'tan Gönder</a>
+        </div>
       </div>
     </div>
   </div>
@@ -208,19 +215,34 @@ footer p{font-size:0.78rem}
 var SHEET_URL = 'https://script.google.com/macros/s/AKfycbz6vvqIC_jd07IlQ1W9StrlNdSHNsf4_5xkapWLY7kP7eyWUnPt_aTjcqat_aLFaMfQ/exec';
 document.getElementById('contactForm').addEventListener('submit', function(e) {
   e.preventDefault();
+  var form = this;
+  var btn = form.querySelector('.form-submit');
   var ad = document.getElementById('ad').value;
   var soyad = document.getElementById('soyad').value;
   var telefon = document.getElementById('telefon').value;
   var daire = document.getElementById('daire').options[document.getElementById('daire').selectedIndex].text;
   var amac = document.getElementById('amac').options[document.getElementById('amac').selectedIndex].text;
   var mesaj = document.getElementById('mesaj').value;
-  document.getElementById('successMsg').style.display = 'block';
-  this.reset();
+  document.getElementById('errorMsg').style.display = 'none';
+  var btnText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Gönderiliyor...';
   fetch(SHEET_URL, {
     method: 'POST',
     mode: 'no-cors',
     body: new URLSearchParams({ad: ad, soyad: soyad, telefon: telefon, daire: daire, amac: amac, mesaj: mesaj})
-  }).catch(function() {});
+  }).then(function() {
+    document.getElementById('successMsg').style.display = 'block';
+    form.reset();
+    btn.disabled = false;
+    btn.textContent = btnText;
+  }).catch(function() {
+    var text = 'Yakamoz 4 Butik - Ön Talep\n\nAd Soyad: ' + ad + ' ' + soyad + '\nTelefon: ' + telefon + '\nDaire: ' + daire + '\nAmaç: ' + amac + '\nMesaj: ' + mesaj;
+    document.getElementById('errorWa').href = 'https://wa.me/905321589164?text=' + encodeURIComponent(text);
+    document.getElementById('errorMsg').style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = btnText;
+  });
 });
 </script>
 <script>document.querySelector('.hamburger').addEventListener('click',function(){document.querySelector('nav').classList.toggle('open');this.classList.toggle('active');});</script>

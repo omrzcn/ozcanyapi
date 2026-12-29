@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P39eTY6CD3c/FFVOco2k8dKtfcTc9Txg9e05YpXPSwk='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R7LdYATDKe7lMMbDT3BC/8yFDe51pqfPpFXC6SL6Qq0='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -66,8 +66,9 @@ main{padding:18px 0 32px}main>.genis{min-height:calc(100% + 1px)} /* hep kayabil
 .ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .buyuk{border-radius:12px;padding:14px;color:#fff;display:block;width:100%}
 .buyuk small{font-size:14px;display:block;opacity:.95}
-.buyuk b{font-size:clamp(18px,5.4vw,26px);font-weight:700;display:block;margin-top:2px}
-.fark{display:flex;justify-content:space-between;padding:12px 2px 2px;font-weight:600}
+.buyuk b{font-size:min(clamp(18px,5.4vw,26px),calc((50vw - 49px)/(var(--n,1)*.56)));font-weight:700;display:block;margin-top:2px}
+.ikili>.buyuk{display:flex;flex-direction:column}.buyuk .ek{font-size:13px;margin-top:3px;line-height:1.3}
+.fark{display:flex;justify-content:space-between;gap:10px;padding:12px 2px 2px;font-weight:600}
 section{margin-top:26px}
 .bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin-bottom:8px}
 .bas h2{font-size:18px;font-weight:700}
@@ -83,7 +84,7 @@ section{margin-top:26px}
 .gelir{background:var(--yesilacik)}.gelir .sag b{color:var(--yesil)}
 .anl{background:#EAE4DA}.anl .sag b{color:#544A44}
 .satir.gider,.satir.gelir,.satir.anl{border-top-color:#fff}
-.odenecek{width:100%;margin-top:10px;background:var(--koyu);color:#fff;border-radius:12px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.odenecek b{font-size:19px}.odenecek small{font-size:13px;display:block;color:#D9CFC2}
+.odenecek{width:100%;margin-top:10px;background:var(--koyu);color:#fff;border-radius:12px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.odenecek b{font-size:19px;flex:none}.odenecek>span{min-width:0}.odenecek small{font-size:13px;display:block;color:#D9CFC2}
 .etiket{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 7px;background:#ECE3D3;color:#544A44}
 .etiket.acil{background:var(--dut);color:#fff}
 .etiket.tamam{background:var(--yesilacik);color:var(--yesil)}
@@ -465,10 +466,10 @@ const EKRAN = {
     const k = P('kayitlar'), gi = topla(k.filter(x => x.tur === 'gider')), ge = topla(k.filter(x => x.tur === 'gelir'));
     const c = P('cekler').filter(x => x.durum === 'bekliyor').sort((a, b) => a.vade < b.vade ? -1 : 1);
     const gec = kartlar('gelir').map(h => [h, taksit(h)]).filter(x => x[1] && x[1].geciken);
-    const son = hareketler().slice(0, 6), borc = odenecek(), cekte = topla(c);
-    return `<div class="ikili"><button class="buyuk" style="background:var(--dut)" data-a="filtre" data-v="gider"><small>Gider</small><b class="sayi">${para(gi)}</b></button><button class="buyuk" style="background:var(--yesil)" data-a="filtre" data-v="gelir"><small>Gelir</small><b class="sayi">${para(ge)}</b></button></div>
-    <div class="fark"><span>Gelir - gider</span><span class="sayi" style="color:var(--${ge - gi < 0 ? 'dut' : 'yesil'})">${para(ge - gi)}</span></div>
-    ${borc ? `<button class="odenecek" data-a="sekme" data-v="anlasmalar"><span>Ödenecek${cekte ? `<small class="sayi">${para(cekte)} çekte</small>` : ''}</span><b class="sayi">${para(borc)}</b></button>` : ''}
+    const son = hareketler().slice(0, 6), borc = odenecek(), cekte = topla(c), fark = Math.round((ge - gi) * 100) / 100;
+    return `<div class="ikili"><button class="buyuk" style="background:var(--dut)" data-a="filtre" data-v="gider"><small>Ödenen</small><b class="sayi" style="--n:${para(gi).length}">${para(gi)}</b><small class="ek">bekleyen çekler hariç</small></button><button class="buyuk" style="background:var(--yesil)" data-a="filtre" data-v="gelir"><small>Alınan</small><b class="sayi" style="--n:${para(ge).length}">${para(ge)}</b></button></div>
+    <div class="fark"><span>${fark < 0 ? 'Cebimizden çıkan<small class="soluk" style="display:block;font-weight:400">ödenen eksi alınan</small>' : 'Elde kalan'}</span><span class="sayi" style="color:var(--${fark < 0 ? 'dut' : 'yesil'})">${para(Math.abs(fark))}</span></div>
+    ${borc ? `<button class="odenecek" data-a="sekme" data-v="anlasmalar"><span>Ödenecek<small>henüz ödenmedi${cekte ? `, <span class="sayi">${para(cekte)}</span> çekte` : ''}</small></span><b class="sayi">${para(borc)}</b></button>` : ''}
     ${gec.map(([h, t]) => `<button class="uyari" data-a="kisi" data-v="${esc(h.kisi)}" data-p="${esc(h.proje)}">${esc(h.kisi)}: ${t.geciken} taksit gecikti</button>`).join('')}
     ${butceKart(gi, borc)}
     ${nakitKart()}

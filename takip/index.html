@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R7LdYATDKe7lMMbDT3BC/8yFDe51pqfPpFXC6SL6Qq0='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-twV0TT0uPOUto9nn73xt/LvBBLsSKjJbW+voPyNJx5U='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -84,7 +84,7 @@ section{margin-top:26px}
 .gelir{background:var(--yesilacik)}.gelir .sag b{color:var(--yesil)}
 .anl{background:#EAE4DA}.anl .sag b{color:#544A44}
 .satir.gider,.satir.gelir,.satir.anl{border-top-color:#fff}
-.odenecek{width:100%;margin-top:10px;background:var(--koyu);color:#fff;border-radius:12px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.odenecek b{font-size:19px;flex:none}.odenecek>span{min-width:0}.odenecek small{font-size:13px;display:block;color:#D9CFC2}
+.masraf{width:100%;margin-top:10px;background:var(--koyu);color:#fff;border-radius:12px;padding:13px 14px;display:block;text-align:left}.masraf small{font-size:14px;display:block;line-height:1.4;color:#D9CFC2}.masraf b{font-size:clamp(23px,6.6vw,30px);font-weight:700;display:block;margin:1px 0 5px}
 .etiket{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 7px;background:#ECE3D3;color:#544A44}
 .etiket.acil{background:var(--dut);color:#fff}
 .etiket.tamam{background:var(--yesilacik);color:var(--yesil)}
@@ -466,10 +466,10 @@ const EKRAN = {
     const k = P('kayitlar'), gi = topla(k.filter(x => x.tur === 'gider')), ge = topla(k.filter(x => x.tur === 'gelir'));
     const c = P('cekler').filter(x => x.durum === 'bekliyor').sort((a, b) => a.vade < b.vade ? -1 : 1);
     const gec = kartlar('gelir').map(h => [h, taksit(h)]).filter(x => x[1] && x[1].geciken);
-    const son = hareketler().slice(0, 6), borc = odenecek(), cekte = topla(c), fark = Math.round((ge - gi) * 100) / 100;
+    const son = hareketler().slice(0, 6), borc = odenecek(), cekte = topla(c), masraf = Math.round((gi + borc) * 100) / 100, fark = Math.round((ge - gi) * 100) / 100;
     return `<div class="ikili"><button class="buyuk" style="background:var(--dut)" data-a="filtre" data-v="gider"><small>Ödenen</small><b class="sayi" style="--n:${para(gi).length}">${para(gi)}</b><small class="ek">bekleyen çekler hariç</small></button><button class="buyuk" style="background:var(--yesil)" data-a="filtre" data-v="gelir"><small>Alınan</small><b class="sayi" style="--n:${para(ge).length}">${para(ge)}</b></button></div>
     <div class="fark"><span>${fark < 0 ? 'Cebimizden çıkan<small class="soluk" style="display:block;font-weight:400">ödenen eksi alınan</small>' : 'Elde kalan'}</span><span class="sayi" style="color:var(--${fark < 0 ? 'dut' : 'yesil'})">${para(Math.abs(fark))}</span></div>
-    ${borc ? `<button class="odenecek" data-a="sekme" data-v="anlasmalar"><span>Ödenecek<small>henüz ödenmedi${cekte ? `, <span class="sayi">${para(cekte)}</span> çekte` : ''}</small></span><b class="sayi">${para(borc)}</b></button>` : ''}
+    ${masraf ? `<button class="masraf" data-a="sekme" data-v="anlasmalar">Toplam masraf<b class="sayi">${para(masraf)}</b><small>Ödenen <span class="sayi">${para(gi)}</span></small><small>Ödenecek <span class="sayi">${para(borc)}</span>${cekte ? `, <span class="sayi">${para(cekte)}</span> çekte` : ''}</small></button>` : ''}
     ${gec.map(([h, t]) => `<button class="uyari" data-a="kisi" data-v="${esc(h.kisi)}" data-p="${esc(h.proje)}">${esc(h.kisi)}: ${t.geciken} taksit gecikti</button>`).join('')}
     ${butceKart(gi, borc)}
     ${nakitKart()}

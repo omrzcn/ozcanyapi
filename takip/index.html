@@ -14,16 +14,23 @@
 <meta name="apple-mobile-web-app-title" content="Özcan Yapı">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-/* Üstteki saat ve alttaki çizgi için boşluğu kabuk verir, uygulama kabuk içinde kendi alt payını eklemez. */
-html,body{margin:0;height:100%;overflow:hidden;background:#241E1C}
-body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#FFFDF8}
-#kap{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)}
-#kap p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#D9CFC2;font:16px -apple-system,"Segoe UI",Roboto,sans-serif}
+/* Üstteki bandı kabuk verir. Alt boşluğu kabuk yalnızca ölçüp uygulamaya bildirir, iframe ekranın en altına kadar iner. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:#F5EFE3}
+/* iOS, ana ekrandan açılan sayfayı durum çubuğu boyu kadar kısa açıyor ve altta boş şerit bırakıyor (WebKit 301994, 313800).
+   Kök öğe tam ekran boyunda olunca sayfayı büyütüyor. Bu kuralı silme. */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html,body{min-height:100vh;min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
+}
+#ust{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#241E1C;touch-action:none}
+#kap{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:0;left:env(safe-area-inset-left,0px)}
+#kap p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#6B605A;font:16px -apple-system,"Segoe UI",Roboto,sans-serif}
+#olcu{position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 <script>
 /* Bu depo herkese açık: buraya isim, tutar, şifre veya jeton yazma.
-   Kabuk yalnızca oturum jetonunu bu cihazda saklar ve uygulamaya geri verir. */
+   Kabuk yalnızca oturum jetonunu bu cihazda saklar, uygulamaya geri verir ve alt boşluğu bildirir. */
 (function () {
   var ANAHTAR = 'takip.oturum';
   // Uygulama, Google'ın iç içe iframe'lerinin en içinde ve bu biçimde bir adreste çalışır.
@@ -39,6 +46,30 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     }
     return false;
   }
+  // Uygulamanın altta bırakacağı pay. iOS sayfayı kısa açtıysa eksik kalan şerit zaten alttadır, o kadarı düşülür.
+  function altPay() {
+    var o = document.getElementById('olcu');
+    if (!o) return 0;
+    var s = getComputedStyle(o), alt = parseFloat(s.height) || 0, ust = parseFloat(s.paddingTop) || 0;
+    if (!ust || !navigator.standalone) return alt;
+    var boy = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    return Math.max(0, alt - Math.max(0, boy - innerHeight));
+  }
+  var uyg = null, sonAlt = -1;
+  function altBildir() {
+    if (scrollX || scrollY) scrollTo(0, 0); // klavye kapanınca kaymış kalmasın
+    var px = altPay();
+    if (uyg && px !== sonAlt) { sonAlt = px; uyg.pencere.postMessage({ tip: 'alt', px: px }, uyg.koken); }
+  }
+  addEventListener('resize', altBildir);
+  addEventListener('orientationchange', function () { setTimeout(altBildir, 300); });
+  addEventListener('pageshow', altBildir);
+  addEventListener('DOMContentLoaded', function () { // güvenli boşluk, sayfa boyu değişmeden de sonradan değişebiliyor
+    if (window.ResizeObserver) new ResizeObserver(altBildir).observe(document.getElementById('olcu'), { box: 'border-box' });
+  });
+  if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (visualViewport.height >= innerHeight - 1) altBildir(); });
+  document.addEventListener('touchmove', function (e) { if (e.cancelable && e.touches.length === 1) e.preventDefault(); }, { passive: false });
+
   function oku() { try { return JSON.parse(localStorage.getItem(ANAHTAR)) || {}; } catch (e) { return {}; } }
 
   addEventListener('message', function (e) {
@@ -46,10 +77,14 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     if (!KOKEN.test(e.origin) || !m || typeof m !== 'object' || !bizden(e.source)) return;
     if (m.tip === 'oturum-iste') {
       var o = oku();
-      e.source.postMessage({ tip: 'oturum', jeton: o.jeton || '', ad: o.ad || '' }, e.origin);
+      uyg = { pencere: e.source, koken: e.origin };
+      sonAlt = altPay();
+      e.source.postMessage({ tip: 'oturum', jeton: o.jeton || '', ad: o.ad || '', alt: sonAlt }, e.origin);
     } else if (m.tip === 'oturum-yaz') {
       if (typeof m.jeton !== 'string' || !/^[0-9a-f-]{20,100}$/.test(m.jeton)) return;
       try { localStorage.setItem(ANAHTAR, JSON.stringify({ jeton: m.jeton, ad: String(m.ad || '').slice(0, 40) })); } catch (h) {}
+    } else if (m.tip === 'zemin') {
+      if (/^#[0-9A-Fa-f]{6}$/.test(m.renk)) document.documentElement.style.backgroundColor = m.renk;
     } else if (m.tip === 'oturum-sil') {
       try { localStorage.removeItem(ANAHTAR); } catch (h) {}
     }
@@ -58,6 +93,8 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </script>
 </head>
 <body>
+<div id="ust"></div>
+<div id="olcu"></div>
 <div id="kap">
   <p>Açılıyor…</p>
   <iframe id="uygulama" title="Özcan Yapı" src="https://script.google.com/macros/s/AKfycbzV7DwHIPyr12AqR0iZj9P4S6vndGFcTq5q1TK_Qw_GTQBrbUCtUpW6nmnrxs2WqJVf/exec"></iframe>

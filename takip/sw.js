@@ -1,6 +1,6 @@
 /* Özcan Yapı Takip: arayüzü telefonda saklar. Yalnızca /takip/ altındaki aşağıdaki dosyalara karışır.
    Kayıtlar, oturum ve Google'a giden istekler buradan geçmez, saklanmaz. Bu dosyayı site/yap.js üretir. */
-const SURUM = '30f9b8f04c20', DOSYALAR = {"":"febac7690907d2d38c3b58649d2b69066612902b8653c9e182819da7299a7083","archivo-latin.woff2":"7150c0ec5ad356453013d11affec1fbab95de0dd2dcecb043b4f1cb7f87c4ba4","archivo-latin-ext.woff2":"a999e009fdcd0f939c138e04043b3b2ad083b26252b644e8f94c083d48b77af0","manifest.webmanifest":"f5cb32d46dddeeebc95d28cf485775a89f216d654333493578a940709234b3a0"}; // dosya: SHA-256
+const SURUM = 'd584aadebc28', DOSYALAR = {"":"ee7ec38d1c8c3f2f60aac3df3b45a5e6a537c1542a73e54d0039c31e248c7bd8","archivo-latin.woff2":"7150c0ec5ad356453013d11affec1fbab95de0dd2dcecb043b4f1cb7f87c4ba4","archivo-latin-ext.woff2":"a999e009fdcd0f939c138e04043b3b2ad083b26252b644e8f94c083d48b77af0","manifest.webmanifest":"f5cb32d46dddeeebc95d28cf485775a89f216d654333493578a940709234b3a0"}; // dosya: SHA-256
 const AD = 'takip-' + SURUM, KOK = new URL('./', self.location).href;
 
 /* Sunucu birkaç dakika eski dosya verebiliyor. Özeti tutmayan dosya varsa sürüm hiç kurulmaz, eskisi çalışmaya devam eder, sonra yine denenir. */
